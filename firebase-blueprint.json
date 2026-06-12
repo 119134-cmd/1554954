@@ -1,0 +1,67 @@
+{
+  "entities": {
+    "artwork": {
+      "title": "Artwork",
+      "description": "藝術插畫作品及其元資料",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "作品標題"
+        },
+        "description": {
+          "type": "string",
+          "description": "插畫創作意念與描述資訊"
+        },
+        "imageUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "儲存或代管的插畫圖片連結"
+        },
+        "category": {
+          "type": "string",
+          "enum": ["character", "landscape", "fantasy", "concept", "scifi", "cute", "other"],
+          "description": "作品的主分類"
+        },
+        "tags": {
+          "type": "array",
+          "description": "描述性標籤"
+        },
+        "userId": {
+          "type": "string",
+          "description": "創作者的 Firebase Auth 唯一的 UID"
+        },
+        "userName": {
+          "type": "string",
+          "description": "創作者名諱或筆名"
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "description": "創作者聯絡郵箱"
+        },
+        "userPhoto": {
+          "type": "string",
+          "format": "uri",
+          "description": "創作者個人頭像 URL"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "作品發布時戳 (ISO 格式)"
+        },
+        "likes": {
+          "type": "array",
+          "description": "喜愛本作品之使用者 UID 清單"
+        }
+      },
+      "required": ["title", "imageUrl", "category", "userId", "userName", "createdAt"]
+    }
+  },
+  "firestore": {
+    "artworks/{artworkId}": {
+      "schema": "artwork",
+      "description": "平台所有的插畫作品資料結構與實體對應"
+    }
+  }
+}

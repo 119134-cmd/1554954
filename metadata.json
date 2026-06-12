@@ -1,0 +1,6 @@
+{
+  "name": "插畫作品管理系統",
+  "description": "一個精美的插畫作品管理與分享系統，支援使用者登入註冊、作品上傳、分類篩選、搜尋與響應式介面。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

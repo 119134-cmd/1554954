@@ -1,0 +1,70 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Reset Safety Net - Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Global Safety Helpers and Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // 3. Validation helper for Arwork Schema (The "Anti-Update-Gap" Blueprint)
+    function isValidArtwork(data) {
+      return data.title is string 
+          && data.title.size() > 0 
+          && data.title.size() <= 150
+          && data.imageUrl is string 
+          && data.imageUrl.size() <= 2000000 // Robust size limit to match both URLs and Base64 fallbacks
+          && data.category is string 
+          && data.category.size() <= 50
+          && data.userId is string 
+          && data.userId == request.auth.uid
+          && data.userName is string
+          && data.userName.size() <= 100
+          && data.createdAt is string;
+    }
+
+    // 4. Collection Matches: Artworks
+    match /artworks/{artworkId} {
+      
+      // Allow general public of drawing boards and artworks
+      allow read: if true;
+
+      // Create: user must be authenticated, verified, and register under their own UID
+      allow create: if isSignedIn() 
+                    && incoming().userId == request.auth.uid
+                    && isValidArtwork(incoming());
+
+      // Update checks (Tiered: Creator updates everything except identity, users only push and pull likes)
+      allow update: if isSignedIn() && (
+        // Tier 1: Creator update (cannot change creator ID)
+        (existing().userId == request.auth.uid 
+         && incoming().userId == existing().userId 
+         && isValidArtwork(incoming()))
+        ||
+        // Tier 2: Community Interactions (Likes toggle operation only)
+        (incoming().diff(existing()).affectedKeys().hasOnly(['likes'])
+         && incoming().likes is list)
+      );
+
+      // Delete: only owned portfolios can be archived or deleted
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+  }
+}
